@@ -1,0 +1,9 @@
+flowchart LR
+  C[Client] --> LB[Load balancer]
+  LB --> GW[API gateway fleet<br/>+ rate-limit middleware]
+  RS[(Rules config store)] -->|cached, hot-reload| GW
+  GW -->|atomic Lua script<br/>key by hash user_id| RC[(Redis Cluster<br/>~8 sharded primaries<br/>+ failover replicas)]
+  RC -->|count| GW
+  GW -->|allowed| BE[Backend services]
+  GW -->|over limit: 429 + Retry-After| C
+  GW -.-> M[Metrics: 429 rate per endpoint,<br/>Redis p99, fail-open count]

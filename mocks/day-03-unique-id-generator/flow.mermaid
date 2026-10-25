@@ -1,0 +1,19 @@
+sequenceDiagram
+  participant G as Generator (dc=1)
+  participant Z as ZooKeeper / etcd
+  participant C as Caller
+  G->>Z: at boot, lease a free worker_id (TTL, renewed)
+  Z-->>G: worker_id = 7
+  C->>G: POST /ids?count=100
+  loop for each ID
+    G->>G: now = current ms
+    alt now < last_ts (clock went backwards)
+      G->>G: wait until now ≥ last_ts, or refuse and alert
+    else now == last_ts
+      G->>G: sequence += 1 (if 4,096 used, wait for next ms)
+    else now > last_ts
+      G->>G: sequence = 0
+    end
+    G->>G: id = (now − epoch) << 22 | dc << 17 | worker << 12 | sequence
+  end
+  G-->>C: 100 IDs, roughly time-ordered

@@ -1,0 +1,16 @@
+flowchart LR
+  subgraph DC1[Data center 1, dc_id = 1]
+    S1[Calling services] -->|POST /ids?count=n| LB1[Internal load balancer]
+    LB1 --> G1[ID generators<br/>timestamp + dc + worker + sequence<br/>in memory, no shared state]
+    NTP1[NTP time source] -.->|clock| G1
+  end
+  subgraph DC2[Data center 2, dc_id = 2]
+    S2[Calling services] --> LB2[Internal load balancer] --> G2[ID generators]
+  end
+  subgraph DC3[Data center 3, dc_id = 3]
+    S3[Calling services] --> LB3[Internal load balancer] --> G3[ID generators]
+  end
+  ZK[(ZooKeeper / etcd<br/>worker_id leases)] -->|lease worker_id at boot| G1
+  ZK -->|lease worker_id at boot| G2
+  ZK -->|lease worker_id at boot| G3
+  G1 -.-> M[Metrics: IDs/s, clock-backward events,<br/>sequence exhaustion waits, lease failures]

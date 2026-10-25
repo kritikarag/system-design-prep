@@ -1,0 +1,19 @@
+sequenceDiagram
+  participant C as Client
+  participant G as Gateway middleware
+  participant R as Redis shard (hash user_id)
+  participant B as Backend
+  C->>G: request (user_id, endpoint)
+  G->>G: look up rule in local cache
+  G->>R: EVAL sliding-window Lua (INCR curr, read prev, TTL)
+  alt Redis answers within 5 ms
+    R-->>G: estimated count
+    alt count ≤ limit
+      G->>B: forward request
+      B-->>C: response + X-RateLimit-Remaining
+    else over limit
+      G-->>C: 429 Too Many Requests + Retry-After
+    end
+  else Redis timeout
+    Note over G: fail open for normal APIs,<br/>fail closed for login and OTP
+  end

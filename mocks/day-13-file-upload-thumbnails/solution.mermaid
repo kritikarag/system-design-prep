@@ -1,0 +1,16 @@
+flowchart LR
+  C[Client] -->|1 init upload| API[Upload API<br/>behind LB]
+  API -->|file_id, presigned part URLs| C
+  C -->|2 PUT parts directly| S3[(Object store<br/>S3, multipart)]
+  C -->|3 complete| API
+  API -->|status = uploaded| MD[(Metadata DB<br/>PK = file_id)]
+  S3 -->|ObjectCreated event| Q[[Queue]]
+  Q --> TW[Thumbnail workers<br/>autoscaled]
+  TW -->|read original| S3
+  TW -->|write thumbnails| S3
+  TW -->|thumbnail_status = ready| MD
+  C -->|4 GET file / thumbnail| CDN[CDN]
+  CDN -->|cache miss| S3
+  C -->|metadata| API
+  API -->|cache-aside| RC[(Redis)]
+  RC --> MD

@@ -1,0 +1,21 @@
+flowchart LR
+  C[Clients] -->|get / put| LB[Load balancer]
+  LB --> CO[Coordinator<br/>any node]
+  CO -->|hash key on ring| RING
+  subgraph RING[Consistent-hash ring, virtual nodes]
+    N1[(Node A)]
+    N2[(Node B)]
+    N3[(Node C)]
+    N4[(Node D)]
+  end
+  CO -->|replicate to N=3, wait for W=2| N1
+  CO --> N2
+  CO --> N3
+  N1 -.->|gossip: membership + failure detection| N2
+  N2 -.-> N3
+  N3 -.-> N4
+  N4 -.->|hinted handoff when a replica is down| N1
+  subgraph Engine[Storage engine on each node]
+    WAL[Commit log] --> MT[Memtable] --> SST[SSTables + Bloom filters<br/>compaction]
+  end
+  N1 --- Engine

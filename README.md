@@ -25,3 +25,8 @@ Daily 45-minute system design mock interviews, run with Claude as the interviewe
 | Day | Problem | Phase |
 |---|---|---|
 | 1 | [URL shortener](mocks/day-01-url-shortener/) | Warm-up |
+| 2 | [Rate limiter](mocks/day-02-rate-limiter/) | Warm-up |
+| 3 | [Unique ID generator](mocks/day-03-unique-id-generator/) | Warm-up |
+| 11 | [Web crawler](mocks/day-11-web-crawler/) | Warm-up |
+| 12 | [Distributed key-value store](mocks/day-12-distributed-kv-store/) | Warm-up |
+| 13 | [File upload & thumbnail service](mocks/day-13-file-upload-thumbnails/) | Warm-up |

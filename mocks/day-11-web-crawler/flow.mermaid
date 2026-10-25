@@ -1,0 +1,20 @@
+sequenceDiagram
+  participant BQ as Back queue (host)
+  participant F as Fetcher
+  participant R as Robots cache
+  participant W as Website
+  participant S as S3
+  participant P as Parser
+  participant B as Bloom filter + seen store
+  participant FQ as Frontier
+  BQ->>F: next URL (after per-host delay)
+  F->>R: allowed by robots.txt?
+  R-->>F: yes
+  F->>W: GET page (timeout, retries with backoff)
+  W-->>F: HTML
+  F->>S: store raw page
+  F->>P: enqueue page
+  P->>P: extract + normalize links
+  P->>B: seen hash(normalized URL)?
+  B-->>P: new URLs only
+  P->>FQ: enqueue new URLs with priority

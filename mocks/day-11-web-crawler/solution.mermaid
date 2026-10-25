@@ -1,0 +1,19 @@
+flowchart LR
+  S[Seed URLs] --> FQ
+  subgraph Frontier[URL frontier]
+    FQ[Front queues<br/>by priority] --> RT[Router<br/>host → back queue]
+    RT --> BQ[Back queues<br/>one per host]
+  end
+  BQ -->|next URL, politeness delay| F[Fetcher workers]
+  F <-->|cached lookups| DNS[(DNS cache)]
+  F <-->|robots.txt, TTL| RB[(Robots cache)]
+  F -->|raw HTML| OS[(Object store<br/>S3)]
+  F -->|fetched page| PQ[[Parse queue]]
+  PQ --> P[Parser + link extractor]
+  P -->|checksum / simhash| CD{Content seen?}
+  CD -->|new| META[(Metadata DB<br/>PK = url_hash)]
+  P -->|normalized links| UF[URL filter<br/>depth, traps, domains]
+  UF --> BF{Bloom filter<br/>URL seen?}
+  BF -->|maybe| KV[(Seen-URL store<br/>PK = url_hash)]
+  BF -->|new| FQ
+  KV -->|not seen| FQ

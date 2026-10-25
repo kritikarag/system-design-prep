@@ -1,0 +1,21 @@
+sequenceDiagram
+  participant C as Client
+  participant A as Upload API
+  participant S as S3
+  participant M as Metadata DB
+  participant Q as Queue
+  participant W as Thumbnail worker
+  C->>A: POST /uploads {name, size, type}
+  A->>M: insert file_id, status = pending
+  A->>S: create multipart upload
+  A-->>C: file_id + presigned URLs per 10 MB part
+  loop each part (retry or resume failed parts only)
+    C->>S: PUT part n
+  end
+  C->>A: POST /uploads/{file_id}/complete {part ETags}
+  A->>S: complete multipart upload
+  A->>M: status = uploaded
+  S->>Q: ObjectCreated event
+  Q->>W: job(file_id)
+  W->>S: read original, write 3 thumbnail sizes
+  W->>M: thumbnail_status = ready

@@ -1,0 +1,21 @@
+sequenceDiagram
+  participant C as Client
+  participant CO as Coordinator
+  participant A as Replica A
+  participant B as Replica B
+  participant X as Replica C (down)
+  participant H as Next node (hint)
+  C->>CO: put(k, v)
+  CO->>CO: hash(k) → preference list [A, B, C]
+  par write to N=3 replicas
+    CO->>A: write(k, v, version)
+    CO->>B: write(k, v, version)
+    CO->>X: write(k, v, version)
+  end
+  A-->>CO: ack
+  B-->>CO: ack
+  Note over CO: W=2 acks → success
+  CO-->>C: OK
+  X--xCO: timeout
+  CO->>H: store hint for C
+  H->>X: replay hint when C recovers
