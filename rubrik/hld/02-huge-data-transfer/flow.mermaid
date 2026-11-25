@@ -1,0 +1,21 @@
+sequenceDiagram
+  participant S as Sender
+  participant R as Receiver
+  S->>R: START transfer_id, file size, chunk size, chunk hashes
+  R->>R: look up each hash: already have it, or written in an earlier attempt?
+  R-->>S: NEED chunks 3, 7, 8, ... (resume + dedup)
+  par N parallel streams
+    S->>R: chunk 3 (compressed, encrypted)
+    R->>R: decrypt, decompress, check SHA-256
+    R-->>S: ACK 3
+  and
+    S->>R: chunk 7
+    R->>R: hash mismatch
+    R-->>S: NACK 7
+    S->>R: chunk 7 again (retry with backoff)
+    R-->>S: ACK 7
+  end
+  Note over S,R: connection drops: reconnect, ask NEED again, continue
+  S->>R: FINISH whole-file hash
+  R->>R: verify hash, fsync, rename dst.tmp to dst
+  R-->>S: DONE

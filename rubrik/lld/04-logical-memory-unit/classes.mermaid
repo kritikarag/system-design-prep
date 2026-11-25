@@ -1,0 +1,43 @@
+classDiagram
+  direction LR
+  class MemoryUnit {
+    -mutex m
+    -capacity
+    -map~pageId, Frame~ frames
+    +read(pageId) string
+    +write(pageId, value)
+    +latest(pageId, k) vector
+    +flush()
+    -residentPage(pageId) Frame
+  }
+  class Frame {
+    +vector~string~ entries
+    +bool dirty
+  }
+  class ReplacementPolicy {
+    <<interface>>
+    +added(page)
+    +used(page)
+    +removed(page)
+    +victim() int
+  }
+  class LRU
+  class FIFO
+  class Clock {
+    -ring
+    -referenced bits
+    -hand
+  }
+  class BackingStore {
+    <<interface>>
+    +load(pageId) entries
+    +save(pageId, entries)
+  }
+  class FakeDisk
+  MemoryUnit "1" *-- "capacity" Frame
+  MemoryUnit --> ReplacementPolicy
+  MemoryUnit --> BackingStore : page faults, write-back
+  ReplacementPolicy <|.. LRU
+  ReplacementPolicy <|.. FIFO
+  ReplacementPolicy <|.. Clock
+  BackingStore <|.. FakeDisk

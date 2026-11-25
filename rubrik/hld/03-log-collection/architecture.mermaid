@@ -1,0 +1,22 @@
+flowchart LR
+  subgraph Hosts[Sources, ~10K hosts]
+    A1[App servers<br/>SDK / HTTP]
+    A2[Log files<br/>tailed by agent]
+    A3[Syslog / metrics]
+    AG[Agent on each host<br/>batch, compress,<br/>disk buffer, checkpoint offsets]
+  end
+  LB[Load balancer]
+  COL[Collectors<br/>stateless: auth, validate,<br/>add source + event_id]
+  K[(Kafka<br/>raw-events topic,<br/>~200 partitions,<br/>key = source_id)]
+  RT[Router workers<br/>parse, enrich, filter,<br/>apply routing rules]
+  CFG[(Config service<br/>routing rules, hot reload)]
+  subgraph Sinks[One consumer group per sink]
+    ES[Elasticsearch writer<br/>bulk API, doc id = event_id]
+    S3W[S3 writer<br/>hourly compressed files]
+    KD[Kafka writer<br/>downstream topics]
+  end
+  DLQ[(Dead-letter queue)]
+  A1 & A2 & A3 --> AG --> LB --> COL --> K --> RT
+  CFG -.-> RT
+  RT --> ES & S3W & KD
+  ES & S3W & KD -.->|after retries| DLQ

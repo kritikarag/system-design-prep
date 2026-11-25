@@ -1,0 +1,52 @@
+classDiagram
+  direction LR
+  class HRSystem {
+    -mutex m
+    -map~int, Employee~ employees
+    -map~int, LeaveRequest~ leaves
+    -vector~HRListener*~ listeners
+    +hire(Employee)
+    +applyLeave(employeeId, days) int
+    +approve(approverId, requestId, isHR) bool
+    +reject(approverId, requestId) bool
+    +runPayroll(hours) map
+    +subscribe(HRListener*)
+  }
+  class Employee {
+    +int id
+    +string name
+    +EmployeeType type
+    +int managerId
+    +double rate
+    +int leaveBalance
+  }
+  class LeaveRequest {
+    +int id
+    +int employeeId
+    +int days
+    +LeaveStatus status
+  }
+  class EmployeeFactory {
+    +create(id, name, type, managerId, dept, rate)$ Employee
+  }
+  class SalaryCalculator {
+    <<interface>>
+    +monthlyPay(rate, hours) double
+  }
+  class SalariedPay
+  class HourlyPay
+  class StipendPay
+  class HRListener {
+    <<interface>>
+    +onEvent(event)
+  }
+  class AuditLog
+  HRSystem "1" o-- "*" Employee
+  HRSystem "1" o-- "*" LeaveRequest
+  HRSystem ..> HRListener : notifies
+  EmployeeFactory ..> Employee : creates
+  Employee --> SalaryCalculator : pay
+  SalaryCalculator <|.. SalariedPay
+  SalaryCalculator <|.. HourlyPay
+  SalaryCalculator <|.. StipendPay
+  HRListener <|.. AuditLog

@@ -1,0 +1,17 @@
+flowchart LR
+  C[Coordinator<br/>lists repos, splits into tasks,<br/>marks tasks done]
+  Q[[Task queue]]
+  GH[(GitHub<br/>clone / archive)]
+  W[Map workers × ~250<br/>shallow clone → filter files →<br/>skip seen blobs → tokenize →<br/>local hash map combiner]
+  BS[(Seen-blob set<br/>blob SHA → counted)]
+  S[(Object store<br/>partial counts per<br/>task × partition)]
+  R[Reducers × R<br/>one partition each:<br/>sum counts, top-K heap]
+  F[Final merge<br/>R top-K lists → global top K]
+  OUT[(Results<br/>word → count, top K)]
+  API[Query API<br/>GET /top-words?k=100]
+
+  C -->|1 . tasks| Q -->|2| W
+  GH -->|default branch HEAD| W
+  W <-.->|dedupe by content| BS
+  W -->|3 . partition = hash word mod R| S
+  S -->|4| R -->|5| F --> OUT --> API

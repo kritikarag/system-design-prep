@@ -1,0 +1,16 @@
+sequenceDiagram
+  participant P as Producer
+  participant L as Leader (orders-0)
+  participant F as Followers
+  participant C as Consumer (group billing)
+  participant O as Offset store
+  P->>L: produce(key, value, producer_id, seq=42), acks=all
+  L->>L: seq 42 already seen? drop duplicate, else append at offset 1,007
+  L->>F: replicate offset 1,007
+  F-->>L: caught up
+  L-->>P: ack offset 1,007 (committed: on every in-sync replica)
+  C->>L: fetch(orders-0, from offset 1,000, max 1 MB)
+  L-->>C: messages 1,000 to 1,007
+  C->>C: process messages
+  C->>O: commit offset 1,008 for (billing, orders-0)
+  Note over C,O: crash before commit: messages are re-read (at-least-once)

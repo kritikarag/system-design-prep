@@ -19,6 +19,11 @@ Daily 45-minute system design mock interviews, run with Claude as the interviewe
 | `mocks/day-NN-<topic>/my-diagram.png` | My Excalidraw diagram from the session (when exported) |
 | `excalidraw/` | Raw `.excalidraw` source files |
 | `cheat-sheet/estimation.md` | Back-of-the-envelope formulas and numbers |
+| `rubrik/` | Model answers for Rubrik's system design round: 6 HLD + 5 LLD, with runnable C++ for the LLD designs |
+
+## Rubrik interview prep
+
+Model answers for the HLD and LLD questions reported at Rubrik for SDE 1-level candidates are in [`rubrik/`](rubrik/).
 
 ## Progress
 

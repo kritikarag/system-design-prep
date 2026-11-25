@@ -1,0 +1,53 @@
+classDiagram
+  direction LR
+  class CacheBuilder {
+    -capacity
+    -shards
+    -policy
+    +withCapacity(n) CacheBuilder
+    +withShards(n) CacheBuilder
+    +withPolicy(name) CacheBuilder
+    +build() Cache
+  }
+  class Cache {
+    -vector~CacheShard~ shards
+    +get(key, out) bool
+    +put(key, value)
+    +remove(key) bool
+    -shardFor(key) CacheShard
+  }
+  class CacheShard {
+    -mutex m
+    -capacity
+    -map~Key, Value~ data
+    +get(key, out) bool
+    +put(key, value)
+    +remove(key) bool
+  }
+  class EvictionPolicy {
+    <<interface>>
+    +inserted(key)
+    +accessed(key)
+    +removed(key)
+    +victim() Key
+  }
+  class LRUPolicy {
+    -list order
+    -map where
+  }
+  class LFUPolicy {
+    -map freq
+    -map byFreq
+  }
+  class FIFOPolicy
+  class makePolicy {
+    <<factory>>
+    +makePolicy(name)$ EvictionPolicy
+  }
+  CacheBuilder ..> Cache : builds
+  Cache "1" *-- "N" CacheShard
+  CacheShard "1" *-- "1" EvictionPolicy
+  EvictionPolicy <|.. LRUPolicy
+  EvictionPolicy <|.. LFUPolicy
+  EvictionPolicy <|.. FIFOPolicy
+  makePolicy ..> EvictionPolicy : creates

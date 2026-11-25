@@ -1,0 +1,23 @@
+flowchart LR
+  P[Publishers] -->|publish topic, key, value| PL[Producer library<br/>partition = hash key mod P<br/>batching, retries, seq numbers]
+  subgraph Cluster[Broker cluster: topic orders, P partitions]
+    L0[(orders-0 leader on broker 1<br/>append-only log segments)]
+    L1[(orders-1 leader on broker 2)]
+    FW[(Followers on other brokers<br/>copy each leader's log)]
+  end
+  CTL[(Controller, Raft<br/>partition → leader,<br/>in-sync replicas)]
+  PL -->|write to leader| L0 & L1
+  L0 & L1 -.->|replicate| FW
+  CTL -.->|elects leaders| Cluster
+  subgraph G1[Group: billing]
+    C1[Consumer 1 · orders-0]
+    C2[Consumer 2 · orders-1]
+  end
+  subgraph G2[Group: analytics]
+    C3[Consumer 3 · both partitions]
+  end
+  L0 -->|pull from offset| C1
+  L1 -->|pull from offset| C2
+  L0 & L1 -->|pull from offset| C3
+  OFF[(Committed offsets<br/>per group, per partition)]
+  G1 & G2 -->|commit| OFF

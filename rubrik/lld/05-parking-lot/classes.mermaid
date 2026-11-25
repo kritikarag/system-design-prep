@@ -1,0 +1,43 @@
+classDiagram
+  direction LR
+  class ParkingLot {
+    -mutex m
+    -vector~int~ spots
+    -map~int, Ticket~ active
+    +park(vehicle, hour) optional~Ticket~
+    +leave(ticketId, hour) int
+    +freeSpots() int
+  }
+  class Vehicle {
+    +string plate
+    +VehicleType type
+    +int size
+  }
+  class VehicleFactory {
+    +create(plate, type)$ Vehicle
+  }
+  class Ticket {
+    +int id
+    +Vehicle vehicle
+    +int firstSpot
+    +int entryHour
+  }
+  class SpotAllocator {
+    <<interface>>
+    +choose(spots, size) int
+  }
+  class FirstFit
+  class BestFit
+  class FeeCalculator {
+    <<interface>>
+    +fee(vehicle, hours) int
+  }
+  class PerSpotHourly
+  ParkingLot "1" o-- "*" Ticket
+  Ticket --> Vehicle
+  VehicleFactory ..> Vehicle : creates
+  ParkingLot --> SpotAllocator
+  ParkingLot --> FeeCalculator
+  SpotAllocator <|.. FirstFit
+  SpotAllocator <|.. BestFit
+  FeeCalculator <|.. PerSpotHourly

@@ -1,0 +1,10 @@
+flowchart TB
+  subgraph Disk[Disk: an array of 4 KB blocks, in this order]
+    direction LR
+    SB[Superblock<br/>sizes, counts,<br/>region offsets] ~~~ IB[Inode bitmap<br/>1 bit per inode] ~~~ BB[Block bitmap<br/>1 bit per block] ~~~ IT[Inode table<br/>256 B per inode] ~~~ J[Journal<br/>write-ahead log] ~~~ DB[Data blocks]
+  end
+  INODE[One inode<br/>type, size, owner, mode, timestamps, link count<br/>12 direct pointers → 48 KB<br/>single indirect → 1,024 pointers → 4 MB<br/>double indirect → 1,024² → 4 GB<br/>triple indirect → 1,024³ → 4 TB]
+  DIR[A directory's data block<br/>docs → inode 12<br/>a.txt → inode 57]
+  IT -->|each entry is an| INODE
+  INODE -->|pointers to| DB
+  DB -->|some blocks hold| DIR

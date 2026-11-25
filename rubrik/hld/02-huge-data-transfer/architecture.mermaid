@@ -1,0 +1,26 @@
+flowchart LR
+  subgraph SRC[Source site]
+    F[(Source file or dataset)]
+    CH[Chunker<br/>8 MB chunks or<br/>content-defined chunks]
+    H[Hasher<br/>SHA-256 per chunk]
+    CZ[Compress + encrypt]
+    SP[Sender pool<br/>N parallel TCP streams,<br/>token-bucket throttle]
+  end
+  subgraph CTRL[Control channel]
+    M[(Transfer manifest<br/>chunk list + hashes,<br/>state per chunk)]
+  end
+  subgraph DST[Destination site]
+    RP[Receiver pool]
+    V[Verify chunk hash<br/>then pwrite at offset]
+    T[(dst.tmp<br/>preallocated)]
+    CS[(Chunk store<br/>hash → present?)]
+    FIN[Finalize<br/>whole-file hash, fsync,<br/>atomic rename]
+    D[(Destination file)]
+  end
+  F --> CH --> H --> CZ --> SP
+  H -->|1 . send manifest| M
+  M -->|2 . which chunks are missing?| CS
+  CS -->|3 . need list| SP
+  SP ==>|4 . only missing chunks,<br/>many streams| RP --> V --> T
+  V -->|5 . ack chunk| M
+  T --> FIN --> D

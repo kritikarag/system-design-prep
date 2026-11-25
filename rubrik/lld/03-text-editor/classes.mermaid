@@ -1,0 +1,41 @@
+classDiagram
+  direction LR
+  class Editor {
+    -GapBuffer doc
+    -stack~EditCommand~ undoStack
+    -stack~EditCommand~ redoStack
+    +type(text)
+    +backspace(n)
+    +moveTo(pos)
+    +undo() bool
+    +redo() bool
+    +text() string
+  }
+  class GapBuffer {
+    -vector~char~ buf
+    -int gapStart
+    -int gapEnd
+    +insert(text)
+    +erase(n) string
+    +moveCursor(pos)
+    +text() string
+  }
+  class EditCommand {
+    <<interface>>
+    +execute(GapBuffer)
+    +undo(GapBuffer)
+  }
+  class InsertCommand {
+    -int pos
+    -string text
+  }
+  class DeleteCommand {
+    -int end
+    -int count
+    -string removed
+  }
+  Editor *-- GapBuffer
+  Editor o-- EditCommand : history
+  EditCommand <|.. InsertCommand
+  EditCommand <|.. DeleteCommand
+  EditCommand ..> GapBuffer : changes
