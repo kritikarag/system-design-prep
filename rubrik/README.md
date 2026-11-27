@@ -24,6 +24,7 @@ All diagrams are PNGs on a white background, with the `.mermaid` source next to 
 | 6 | [Design and implement a file system](hld/06-file-system/) (with [runnable C++](hld/06-file-system/mini_fs.cpp)) | New grad, Sep 2025 | 4 KB blocks → max file ≈ 4 TB |
 | 7 | [Feature flag configuration store](hld/07-feature-flag-store/) · *lower priority* | Engineering manager loop | 50M checks/s → evaluate in-process |
 | 8 | [Degree of LinkedIn connection](hld/08-linkedin-degree/) · *lower priority* | L4 (SWE II) loop | 500 → 250K → 125M per degree |
+| 9 | [Synchronise two huge in-memory hash maps](hld/09-hashmap-sync/) (with [runnable C++](hld/09-hashmap-sync/hashmap_sync.cpp)) | "Multithreading / Distributed Systems" round | best bucket ≈ 5 keys → ~1 GB, not 32 GB |
 
 ## LLD
 
