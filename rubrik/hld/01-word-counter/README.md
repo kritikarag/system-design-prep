@@ -63,6 +63,15 @@ Ask these before drawing anything, then state the assumptions you'll use:
 - **Approximate alternative.** If exact counts aren't required, each worker keeps a Count-Min Sketch plus a small heap of heavy hitters (Misra–Gries). Sketches merge by addition, memory is megabytes instead of 300 GB, and the error is bounded. Offer this as the trade-off, not the main answer.
 - **Getting the data.** Cloning hundreds of millions of repos is the real bottleneck. Respect rate limits with a per-host token bucket in the workers, prefer bulk sources (archives or public datasets) when allowed, and keep shallow clones on local disk only while a task runs.
 
+### Variant: unreliable workers, no managed services
+One version of the question adds: *"the workers are unreliable machines, and you can't use managed services"* (no cloud queue, no object store, no Spark). What changes:
+- **The coordinator becomes yours to build.** It keeps a task table (task → pending / leased / done) and writes every change to a log file on disk, so a restarted coordinator rebuilds its state by replaying the log. For availability, run a standby that receives the same log.
+- **Leases and heartbeats instead of a queue.** A worker *leases* a task for, say, 2 minutes and sends heartbeats. If the lease expires without a heartbeat, the coordinator gives the task to another worker.
+- **Stragglers.** Near the end of a phase, start a second copy of the slowest tasks on idle machines (speculative execution) and take whichever finishes first.
+- **Shuffle without an object store.** Each mapper writes its R partition files to its own local disk. Reducers fetch them over the network. If a mapper's machine dies before its files are fetched, the coordinator re-runs that map task elsewhere. For durability, a mapper can also copy its files to one other machine.
+- **Exactly-once still holds.** Outputs are named by task and attempt. The coordinator records which attempt of each task succeeded, and reducers read only that attempt, so duplicates from retries and speculative copies are ignored.
+- **Partial failure of a reducer.** It simply reruns: its inputs are still on the mappers' disks (or their copies).
+
 ### Scaling, failure and monitoring
 - **10× more data:** add map workers (throughput) and raise R (memory per reducer). Nothing else changes.
 - **Failures:** a dead worker's task times out and goes back on the queue; a dead reducer reruns from the shuffle files, which are durable in object storage.

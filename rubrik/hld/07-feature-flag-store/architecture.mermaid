@@ -1,0 +1,19 @@
+flowchart LR
+  ADM[Admin UI / API<br/>create flag, set rollout %,<br/>target customers, roll back]
+  CS[Config service<br/>validate, version, audit]
+  DB[(Config DB<br/>source of truth,<br/>every version kept)]
+  PUB[Publisher<br/>on each change: build snapshot<br/>+ delta, bump version]
+  OBJ[(Snapshot store / CDN<br/>config-v42.json)]
+  NOTE[Change stream<br/>SSE / long-poll:<br/>latest version = 42]
+  subgraph App[Each app server, ~10K of them]
+    SDK[Flag SDK in-process<br/>rules cached in memory,<br/>evaluates locally]
+    DISK[(Last-known-good<br/>file on disk)]
+    CODE[Application code<br/>isEnabled flag, customer]
+  end
+  ADM --> CS --> DB
+  CS --> PUB --> OBJ
+  PUB --> NOTE
+  NOTE -->|new version| SDK
+  OBJ -->|fetch delta or snapshot| SDK
+  SDK <--> DISK
+  CODE -->|~ 1 µs, no network| SDK

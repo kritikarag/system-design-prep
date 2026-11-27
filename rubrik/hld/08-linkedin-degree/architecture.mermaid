@@ -1,0 +1,13 @@
+flowchart TB
+  subgraph R[Read path]
+    direction LR
+    C[Client<br/>GET /degree?from=A&to=B] --> Q[Degree service<br/>bidirectional BFS,<br/>stops at degree 3]
+    Q -->|batched multi-get| G[(Graph store<br/>~100 shards by user id<br/>user → sorted connection list)]
+    Q <-->|check first| CACHE[(Result cache<br/>pair → degree, TTL)]
+  end
+  subgraph Wr[Write path]
+    direction LR
+    W[Connection service<br/>add / remove edge] --> K[[Change events]]
+  end
+  W -->|update both users' lists| G
+  K -->|invalidate| CACHE

@@ -1,6 +1,6 @@
 # Rubrik system design round (HLD + LLD)
 
-Model answers for the system design questions reported at Rubrik for SDE 1-level candidates (G5, new grad, intern, about 2–2.5 years' experience), plus the sample question from Rubrik's own Interview Preparation Guide. Questions reported only for higher levels are left out.
+Model answers for the system design questions reported at Rubrik for SDE 1-level candidates (G5, new grad, intern, about 2–2.5 years' experience), plus the sample question from Rubrik's own Interview Preparation Guide. Two questions that came from higher-level loops (7 and 8) are included because they appear on a public Rubrik question list, and are marked as lower priority for SDE 1.
 
 Every HLD answer follows the same order as a 45-minute round: clarifying questions → requirements → estimations → API → design → deep dives → scaling and failure. Every LLD answer has a class diagram, the patterns used *and why they fit*, thread safety, and runnable C++ with tests.
 
@@ -17,11 +17,13 @@ All diagrams are PNGs on a white background, with the `.mermaid` source next to 
 | # | Question | Reported by | Number to memorize |
 |---|---|---|---|
 | 1 | [Highest-occurring word across GitHub repos](hld/01-word-counter/) | SWE India, 2.5 yrs, Apr 2026 | 1 PB/day ≈ 12 GB/s |
-| 2 | [Transfer a huge file or dataset over the wire](hld/02-huge-data-transfer/) | Recurring (2-yr candidate) | 1 TB over 10 Gbps ≈ 15 min |
+| 2 | [Transfer a huge file or dataset over the wire](hld/02-huge-data-transfer/) (also "FTP/rsync-like transfer") | Recurring (2-yr candidate) | 1 TB over 10 Gbps ≈ 15 min |
 | 3 | [Log and data collection pipeline](hld/03-log-collection/) | SWE, 2.5 yrs, 2025 | Kafka partitions = throughput ÷ 10 MB/s |
 | 4 | [Distributed unique ID generator](hld/04-unique-id/) | Rubrik prep guide sample | 41 bits of ms ≈ 69 years |
 | 5 | [Publish–subscribe message queue](hld/05-message-queue/) | Fresher question list | storage = rate × retention × replicas |
 | 6 | [Design and implement a file system](hld/06-file-system/) (with [runnable C++](hld/06-file-system/mini_fs.cpp)) | New grad, Sep 2025 | 4 KB blocks → max file ≈ 4 TB |
+| 7 | [Feature flag configuration store](hld/07-feature-flag-store/) · *lower priority* | Engineering manager loop | 50M checks/s → evaluate in-process |
+| 8 | [Degree of LinkedIn connection](hld/08-linkedin-degree/) · *lower priority* | L4 (SWE II) loop | 500 → 250K → 125M per degree |
 
 ## LLD
 
@@ -36,7 +38,7 @@ All diagrams are PNGs on a white background, with the `.mermaid` source next to 
 Build any of them with `g++ -std=c++17 -Wall -pthread <file>.cpp -o out && ./out`. Each `main` runs its own tests and prints `OK`.
 
 ## Related practice
-- The concurrency side of LLD questions 4 and 5, and the System Coding rounds: [CPP-Concurrency](https://github.com/kritikarag/CPP-Concurrency).
+- The concurrency side of LLD questions 4 and 5, and the System Coding rounds (bounded queue, thread pool, reader–writer lock, job scheduler, backup dependency graph, shared playground, worker-node tasks, concurrent linked list): [CPP-Concurrency](https://github.com/kritikarag/CPP-Concurrency).
 - The daily mocks in [`mocks/`](../mocks/): the unique ID generator (day 3), web crawler (day 11) and key-value store (day 12) overlap with Rubrik's themes.
 
 ## Sources
@@ -49,4 +51,5 @@ Build any of them with `g++ -std=c++17 -Wall -pthread <file>.cpp -o out && ./out
 - [Blind: interviews at Rubrik India](https://www.teamblind.com/post/interviews-at-rubrik-india-dberwdqf)
 - [Rubrik SDE winter internship (OA Helper)](https://www.oahelper.in/interview-experience/MTgxMQ)
 - [My interview experience at Rubrik (Medium)](https://medium.com/@viveksingh244024/my-interview-experience-at-rubrik-for-a-software-engineering-role-d0b0316e3637)
+- [Rubrik interview questions (Live Cohort by Pradeep)](https://livecohortbypradeep.com/rubrik-interview-questions)
 - Rubrik Interview Preparation Guide, V.3
