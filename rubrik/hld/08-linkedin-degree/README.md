@@ -1,6 +1,6 @@
 # Rubrik HLD · Degree of LinkedIn connection
 
-**Reported:** "Find the degree of LinkedIn connection": the connection distance between two users in a graph of up to a billion users. Listed on [livecohortbypradeep.com](https://livecohortbypradeep.com/rubrik-interview-questions) without a level; the report it came from was an **L4 (SWE II)** loop, so treat it as lower priority for SDE 1. It also works as an algorithm question: bidirectional BFS.
+**Reported:** "Find the degree of LinkedIn connection": the connection distance between two users in a graph of up to a billion users. Listed on [livecohortbypradeep.com](https://livecohortbypradeep.com/rubrik-interview-questions) without a level; the report it came from was an **L4 (SWE II)** loop, the SWE II level that matches G6, so treat it as a likely question. It also works as an algorithm question: bidirectional BFS.
 
 **Number to memorize:** with ~500 connections each, **2nd degree ≈ 250K people, 3rd degree ≈ 125M**. That growth is why a plain BFS from one side fails.
 

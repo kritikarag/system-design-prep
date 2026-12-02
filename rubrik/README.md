@@ -1,6 +1,6 @@
 # Rubrik system design round (HLD + LLD)
 
-Model answers for the system design questions reported at Rubrik for SDE 1-level candidates (G5, new grad, intern, about 2–2.5 years' experience), plus the sample question from Rubrik's own Interview Preparation Guide. Two questions that came from higher-level loops (7 and 8) are included because they appear on a public Rubrik question list, and are marked as lower priority for SDE 1.
+Model answers for the system design questions reported at Rubrik, prepared for a **G6** loop (SWE II / SDE-2 level). They come from G6, L4 and SDE-2 reports, lower-level reports (G5, new grad, intern), and the sample question in Rubrik's own Interview Preparation Guide. Question 7 came from an engineering manager loop, so it's marked lower priority.
 
 Every HLD answer follows the same order as a 45-minute round: clarifying questions → requirements → estimations → API → design → deep dives → scaling and failure. Every LLD answer has a class diagram, the patterns used *and why they fit*, thread safety, and runnable C++ with tests.
 
@@ -23,7 +23,7 @@ All diagrams are PNGs on a white background, with the `.mermaid` source next to 
 | 5 | [Publish–subscribe message queue](hld/05-message-queue/) | Fresher question list | storage = rate × retention × replicas |
 | 6 | [Design and implement a file system](hld/06-file-system/) (with [runnable C++](hld/06-file-system/mini_fs.cpp)) | New grad, Sep 2025 | 4 KB blocks → max file ≈ 4 TB |
 | 7 | [Feature flag configuration store](hld/07-feature-flag-store/) · *lower priority* | Engineering manager loop | 50M checks/s → evaluate in-process |
-| 8 | [Degree of LinkedIn connection](hld/08-linkedin-degree/) · *lower priority* | L4 (SWE II) loop | 500 → 250K → 125M per degree |
+| 8 | [Degree of LinkedIn connection](hld/08-linkedin-degree/) | L4 (SWE II) loop, the G6 equivalent | 500 → 250K → 125M per degree |
 | 9 | [Synchronise two huge in-memory hash maps](hld/09-hashmap-sync/) (with [runnable C++](hld/09-hashmap-sync/hashmap_sync.cpp)) | "Multithreading / Distributed Systems" round | best bucket ≈ 5 keys → ~1 GB, not 32 GB |
 
 ## LLD
@@ -45,6 +45,7 @@ Build any of them with `g++ -std=c++17 -Wall -pthread <file>.cpp -o out && ./out
 ## Sources
 - [Rubrik Interview Experience, Software Engineer, 2.5 yrs, 2025](https://leetcode.com/discuss/post/6608208/)
 - [Rubrik G5 Interview Experience, 2025](https://leetcode.com/discuss/interview-experience/6794886)
+- [SWE (L4) Interview Experience at Rubrik, 2025](https://leetcode.com/discuss/interview-experience/6730864/)
 - [Rubrik questions collected (CodingKaro)](https://www.codingkaro.in/jobs-internships/leetcode-interview-experience/Rubrik)
 - [Rubrik fresher interview questions (lets-code)](https://www.lets-code.co.in/previousyearcodingquestion/rubrik-previous-year-coding-questions/)
 - [Blind: Rubrik system design help (2 years' experience)](https://www.teamblind.com/post/rubrik-system-design-help-mvrwzlt4)

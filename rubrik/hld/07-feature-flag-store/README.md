@@ -1,6 +1,6 @@
 # Rubrik HLD · Feature flag configuration store
 
-**Reported:** "Design a feature flag configuration store" supporting percentage rollouts and customer-specific flags, for a read-heavy, write-light workload. Listed on [livecohortbypradeep.com](https://livecohortbypradeep.com/rubrik-interview-questions) without a level; the report it came from was an **engineering manager** loop, so treat it as lower priority for SDE 1.
+**Reported:** "Design a feature flag configuration store" supporting percentage rollouts and customer-specific flags, for a read-heavy, write-light workload. Listed on [livecohortbypradeep.com](https://livecohortbypradeep.com/rubrik-interview-questions) without a level; the report it came from was an **engineering manager** loop, so treat it as lower priority.
 
 **Number to memorize:** flag checks happen on every request, so **evaluate in-process**: 10K servers × 1K requests/s × 5 checks = **50M evaluations/s**, which no remote service should take.
 
